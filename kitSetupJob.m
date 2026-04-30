@@ -4,6 +4,7 @@ function jobset=kitSetupJob(jobset)
 % Created by: J. W. Armond
 % Modified by: C. A. Smith
 % Copyright (c) 2018 C. A. Smith
+% Modified by C.C. Conway and A. Daniyan November 2022
 
 % Download BioFormats, if required.
 kitDownloadBioFormats();
@@ -51,8 +52,8 @@ function hs = createControls()
   % Set up figure.  
   colw = [55 50];
   figw = sum(colw);
-  figh = 49;
-  figpos = [100 35 figw figh];
+  figh = 53; %CCC edit from 49 2022/06/20
+  figpos = [100 20 figw figh]; %CCC edit 35 to 20 2022/06/20 
   hs.fig = figure('Visible','off','Resize','off','Units','characters','Position',figpos);
   set(0,'DefaultFigureWindowStyle','normal');
   hs.fig.DockControls = 'off';
@@ -83,7 +84,8 @@ function hs = createControls()
   toplabely = figh; %top-most point
 
   % Movie selection sub-title.
-  labx = dx; y = toplabely-lh;
+  labx = dx;
+  y = toplabely-lh;
   labw = colw(1)-2*dx;
   t = label(hs.fig,'1. Movie and ROI selection',[labx y labw h],largefont);
   t.FontWeight = 'bold';
@@ -91,19 +93,24 @@ function hs = createControls()
   
   % Directory selection.
   btnx = dx;
-  btnw = 15; btnh = 2;
+  btnw = 15;
+  btnh = 2;
   hs.selectDirectory = button(hs.fig,'Select directory',[btnx y btnw btnh],@selectDirectoryCB);
-  labx = dx+(btnw+ddx); labw = colw(1)-(labx+dx);
+  labx = dx+(btnw+ddx);
+  labw = colw(1)-(labx+dx);
   hs.movieDirectory = editbox(hs.fig,'',[labx y labw h]);
   hs.movieDirectory.Enable = 'inactive';
   hs.movieDirectory.String = jobset.movieDirectory;
   
   % Movies panel
-  labx = dx; y = y-lh;
+  labx = dx;
+  y = y-lh;
   labw = colw(1)-2*dx;
   hs.labelAvail = label(hs.fig,'All available movies:',[labx y labw h]);
-  panw = colw(1)-2*dx; panh = 12*h;
-  panx = dx; y = y-panh;
+  panw = colw(1)-2*dx;
+  panh = 12*h;
+  panx = dx;
+  y = y-panh;
   hs.movies = uicontrol(hs.fig,'Style','listbox','Units','characters','Position',[panx y panw panh],'Max',inf,'Min',0,'FontSize',smallfont);
   hs.movies.String = jobset.movieFiles;
   % undocumentedmatlab.com hack to add horizontal scrollbars
@@ -112,10 +119,13 @@ function hs = createControls()
   
   % ROI label and buttons.
   y = y-lh;
-  labx = dx; labw = colw(1)-2*dx;
+  labx = dx;
+  labw = colw(1)-2*dx;
   label(hs.fig,'Selected movies:',[labx y labw h]);
-  btnx = dx; y = y-lh;
-  btnw = (colw(1)-(btnx+dx+3*ddx))/4; btnh = 2;
+  btnx = dx;
+  y = y-lh;
+  btnw = (colw(1)-(btnx+dx+3*ddx))/4;
+  btnh = 2;
   hs.fullROI = button(hs.fig,'Add',[btnx y btnw btnh],@addROICB,smallfont);
   btnx = btnx+(btnw+ddx);
   hs.cropROI = button(hs.fig,'Add + crop',[btnx y btnw btnh],@cropROICB,smallfont);
@@ -125,23 +135,29 @@ function hs = createControls()
   hs.viewROI = button(hs.fig,'View',[btnx y btnw btnh],@viewROICB,smallfont);
   
   % ROI panel.
-  panw = colw(1)-2*dx; panh = 12*h;
-  panx = dx; y = y-(panh+ddx);
+  panw = colw(1)-2*dx;
+  panh = 12*h;
+  panx = dx;
+  y = y-(panh+ddx);
   hs.ROIs = uicontrol(hs.fig,'Style','listbox','Units','characters','Position',[panx y panw panh],'Callback',@roisCB);
   hs.ROIs.Min = 1;
+  hs.ROIs.Max = inf; %CCC 2023.08.09
   % undocumentedmatlab.com hack to add horizontal scrollbars
   jScrollPane = findjobj(hs.ROIs);
   jScrollPane.setHorizontalScrollBarPolicy(32);
 
   % Channel setup sub-title.
-  labx = colw(1)+dx; y = toplabely-lh;
+  labx = colw(1)+dx;
+  y = toplabely-lh;
   labw = colw(2)-2*dx;
   t = label(hs.fig,'2. Process setup',[labx y labw h],largefont);
   t.FontWeight = 'bold';
   
   % Set some consistent label and edit thicknesses.
-  labx = colw(1)+dx; labw = 25;
-  editx = labx+(labw+ddx); editw = colw(2)-(labw+ddx+2*dx);
+  labx = colw(1)+dx;
+  labw = 25;
+  editx = labx+(labw+ddx);
+  editw = colw(2)-(labw+ddx+2*dx);
   
   if ~strcmp(hs.mode,'chrshift')
     % Coordinate system
@@ -153,7 +169,8 @@ function hs = createControls()
   % Detection channel information.
   y = y-lh;
   label(hs.fig,'Detect spots in channel...',[labx y labw h]);
-  radx = editx; radw = editw/4;
+  radx = editx;
+  radw = editw/4;
   for i=1:3
     hs.spotDetectCh{i} = uicontrol('Parent',hs.fig,'Units','characters','Style','radio','String',num2str(i),...
         'Position',[radx y radw h],'Callback',@spotDetectChCB,'FontSize',tinyfont);
@@ -174,7 +191,8 @@ function hs = createControls()
   y = y-lh;
   hs.neighbourChText = label(hs.fig,'Use channel 1 to detect spots in channels...',[labx y colw(2)-2*dx h]);
   y = y-h;
-  radx = editx; radw = editw/4;
+  radx = editx;
+  radw = editw/4;
   for i=1:3
     hs.neighbourCh{i} = checkbox(hs.fig,num2str(i),[radx y radw h],@neighbourChCB,tinyfont);
     radx = radx+radw;
@@ -183,14 +201,17 @@ function hs = createControls()
   hs.neighbourCh{1}.Enable = 'off';
 
   % Options sub-title.
-  labx = colw(1)+dx; y = y-lh;
+  labx = colw(1)+dx;
+  y = y-lh;
   labw = colw(2)-2*dx;
   t = label(hs.fig,'3. Options',[labx y labw h],largefont);
   t.FontWeight = 'bold';
   
   % Create options tabs.
-  panw = colw(2)-2*dx; panh = 13.5*h;
-  panx = colw(1)+dx; pany = y-panh;
+  panw = colw(2)-2*dx;
+  panh = 15.5*h;%CCC edit from 13.5*h 2022/07/19
+  panx = colw(1)+dx;
+  pany = y-panh;
   hs.tabPanel = uipanel(hs.fig,'Units','characters',...
       'Position',[panx pany panw panh],'FontSize',smallfont,'BorderType','none');
   hs.tabP = uitabgroup('Parent', hs.tabPanel);
@@ -199,8 +220,10 @@ function hs = createControls()
   tabID = 0;
   tabtoplabely = panh-lh;
   w = panw-2*dx;
-  labx = dx; labw = 30;
-  editx = labx+(labw+ddx); editw = w-editx;
+  labx = dx;
+  labw = 30;
+  editx = labx+(labw+ddx);
+  editw = w-editx;
   
   % Detection tab.
   tabID = tabID+1;
@@ -237,8 +260,10 @@ function hs = createControls()
       taby = taby-h;
       hs.chOrientText = label(hs.tabs{tabID},'Channel orientation',[labx taby w h],tinyfont);
       taby = taby-h;
-      labw = (w-2*dx)/8.4; labx = 2*dx;
-      logow = labw*16/25; logoh = labw*4/15;
+      labw = (w-2*dx)/8.4;
+      labx = 2*dx;
+      logow = labw*16/25;
+      logoh = labw*4/15;
       hs.chOrientInner = label(hs.tabs{tabID},'inner KT',[labx taby-h/4 labw lh],tinyfont);
       labx = labx+labw;
       for i=1:3
@@ -256,7 +281,8 @@ function hs = createControls()
         labx = labx+logow;
       end
       hs.chOrientOuter = label(hs.tabs{tabID},'outer KT',[labx taby-h/4 labw lh],tinyfont);
-      labx = dx; labw = 30; % reset some values
+      labx = dx;
+      labw = 30; % reset some values
   end
   
   % Mixture model fitting tab.
@@ -322,7 +348,9 @@ function hs = createControls()
       p = hs.csPanel;
       taby = taby-lh;
       % Create jobset panel within tab.
-      labw = 6; btnw = 15.5; editw = 2;
+      labw = 6;
+      btnw = 15.5;
+      editw = 2;
       labx = dx;
       btnx = labx+(labw+dx);
       editx1 = btnx+(btnw+dx);
@@ -335,16 +363,42 @@ function hs = createControls()
       hs.csOrderText = label(p,'Channel order',[editx1 cspany labw lh],tinyfont);
       hs.csOrderText.FontWeight = 'bold';
       cspany = cspany-h;
-      for iChan = 1:(3-1)
-        hs.csVect{iChan} = label(p,sprintf('1  ->  %i',iChan+1),[labx cspany labw h],tinyfont);
-        hs.csArrow{iChan} = label(p,'->',[(editx1+editx2)/2 cspany editw h],tinyfont);
-        hs.csArrow{iChan}.HorizontalAlignment = 'center';
-        hs.csJobset{iChan} = button(p,'-',[btnx cspany btnw h],@csOrderCB,tinyfont);
-        hs.csOrder{iChan,1} = editbox(p,[],[editx1 cspany editw h],tinyfont);
-        hs.csOrder{iChan,2} = editbox(p,[],[editx2 cspany editw h],tinyfont);
-        cspany = cspany-h;
-      end
-      labw = 30; editw = w-editx;
+      
+      hs.cs_ch1to2Vect = label(p,sprintf('1  ->  2'),[labx cspany labw h],tinyfont);
+      hs.cs_ch1to2Arrow = label(p,'->',[(editx1+editx2)/2 cspany editw h],tinyfont);
+      hs.cs_ch1to2Arrow.HorizontalAlignment = 'center';
+      hs.cs_ch1to2Jobset = button(p,'-',[btnx cspany btnw h],@ch1to2CB,tinyfont);
+      hs.cs_ch1to2_ch1numOrder = editbox(p,[],[editx1 cspany editw h],tinyfont);
+      hs.cs_ch1to2_ch2numOrder = editbox(p,[],[editx2 cspany editw h],tinyfont);
+      cspany = cspany-h;
+
+      hs.cs_ch1to3Vect = label(p,sprintf('1  ->  3'),[labx cspany labw h],tinyfont);
+      hs.cs_ch1to3Arrow = label(p,'->',[(editx1+editx2)/2 cspany editw h],tinyfont);
+      hs.cs_ch1to3Arrow.HorizontalAlignment = 'center';
+      hs.cs_ch1to3Jobset = button(p,'-',[btnx cspany btnw h],@ch1to3CB,tinyfont);
+      hs.cs_ch1to3_ch1numOrder = editbox(p,[],[editx1 cspany editw h],tinyfont);
+      hs.cs_ch1to3_ch3numOrder = editbox(p,[],[editx2 cspany editw h],tinyfont);
+      cspany = cspany-h;
+      % if ch 2 -> 3 exists 
+      hs.cs_ch2to3Vect = label(p,sprintf('2  ->  3'),[labx cspany labw h],tinyfont);
+      hs.cs_ch2to3Arrow = label(p,'->',[(editx1+editx2)/2 cspany editw h],tinyfont);
+      hs.cs_ch2to3Arrow.HorizontalAlignment = 'center';
+      hs.cs_ch2to3Jobset = button(p,'-',[btnx cspany btnw h],@ch2to3CB,tinyfont);
+      hs.cs_ch2to3_ch2numOrder = editbox(p,[],[editx1 cspany editw h],tinyfont);
+      hs.cs_ch2to3_ch3numOrder = editbox(p,[],[editx2 cspany editw h],tinyfont);
+      cspany = cspany-h;
+      
+%       for iChan = 1:(3-1)
+%         hs.csVect{iChan} = label(p,sprintf('1  ->  %i',iChan+1),[labx cspany labw h],tinyfont);
+%         hs.csArrow{iChan} = label(p,'->',[(editx1+editx2)/2 cspany editw h],tinyfont);
+%         hs.csArrow{iChan}.HorizontalAlignment = 'center';
+%         hs.csJobset{iChan} = button(p,'-',[btnx cspany btnw h],@csOrderCB,tinyfont);
+%         hs.csOrder{iChan,1} = editbox(p,[],[editx1 cspany editw h],tinyfont);
+%         hs.csOrder{iChan,2} = editbox(p,[],[editx2 cspany editw h],tinyfont);
+%         cspany = cspany-h;
+%       end
+      labw = 30;
+      editw = w-editx;
       hs.csFilter = checkbox(hs.tabs{tabID},'Filter chromatic shift spots',[labx taby w h],@csFilterCB,tinyfont);
       taby = taby-h;
       hs.csAmplitudeText = label(hs.tabs{tabID},'Min spot intensity (% of max)',[labx taby labw h],tinyfont);
@@ -363,7 +417,8 @@ function hs = createControls()
       taby = tabtoplabely;
       label(hs.tabs{tabID},'Measure in channels...',[labx taby labw h],tinyfont);
       labw = 17.5;
-      radx = labx+(labw+ddx); radw = (w-radx-3*ddx)/4;
+      radx = labx+(labw+ddx);
+      radw = (w-radx-3*ddx)/4;
       for i=1:3
         hs.intensityExecute{i} = checkbox(hs.tabs{tabID},num2str(i),[radx taby radw h],@intensityOptionsCB,tinyfont);
         radx = radx+(radw+ddx);
@@ -400,7 +455,8 @@ function hs = createControls()
   y = y-(panh+h);
 
   % Final checks title.
-  labx = colw(1)+dx; labw = w;
+  labx = colw(1)+dx;
+  labw = w;
   t = label(hs.fig,'4. Final checks',[labx y labw h],largefont);
   t.FontWeight = 'bold';
   y = y-lh;
@@ -409,28 +465,33 @@ function hs = createControls()
   labw = w; 
   t = label(hs.fig,'Filename',[labx y labw h],medfont);
   t.FontWeight = 'bold';
-  y = y-h; labw = 15;
-  hs.filenameTxt = label(hs.fig,['kitjobset_' datestr(now,'yymmdd') '_'],[labx+ddx y labw h],smallfont);
-  hs.filename = editbox(hs.fig,'filename',[labx+(labw+ddx) y w-(labw+ddx) h]);
+  y = y-h;
+  labw = 17; %CCC edit from 15 2022/07/19
+  hs.filenameTxt = label(hs.fig,['kitjobset_' datestr(now,'yymmdd') '_'],[labx y labw h],smallfont);
+  hs.filename = editbox(hs.fig,'filename',[labx+labw y w-(labw+ddx) h]); %CCC edit from labx+(labw+ddx) 2022/07/19
 %   y = y-h;
 %   tickw = w;
 %   hs.groupOutput = checkbox(hs.fig,'Group output files into separate folder',[labx y tickw h],[],tinyfont);
   y = y-lh;
-  btnw = 17.5; btnx = labx+(w/2-btnw/2); btnh = 2;
+  btnw = 17.5;
+  btnx = labx+(w/2-btnw/2);
+  btnh = 2;
   hs.validateMetadata = button(hs.fig,'Validate metadata',[btnx y btnw btnh],@validateCB);
   y = y-btnh;
   hs.save = button(hs.fig,'Save jobset',[btnx y btnw btnh],@saveCB);
   
   % Cancel button.
-  btnw = 12; btnh = 2;
-  x = figw-(btnw+dx); y = 1;
+  btnw = 12;
+  btnh = 2;
+  x = figw-(btnw+dx);
+  y = 1;
   hs.cancel = button(hs.fig,'Cancel',[x y btnw btnh],@cancelCB);
   
   movegui(hs.fig,'center');
   
 end
 
-% Update control status based on contents of jobset.
+%% Update control status based on contents of jobset.
 function updateControls(jobset)
   hs = handles;
   opts = jobset.options;
@@ -501,23 +562,70 @@ function updateControls(jobset)
     hs.chromaticShift.Value = any(~cellfun('isempty',opts.chrShift.jobset(:)));
     hs.csMinSpots.String = num2str(opts.chrShift.minSpots);
     % list channels and select in order
-    chans = setdiff(1:3,opts.coordSystemChannel,'stable');
-    for chanID = 1:(3-1)
-      iChan = chans(chanID);
-      if ~isempty(opts.chrShift.jobset{1,iChan})
-        hs.csJobset{chanID}.String = opts.chrShift.jobset{1,iChan};
-        hs.csOrder{chanID,1}.Enable = 'on';
-        hs.csOrder{chanID,1}.String = num2str(opts.chrShift.chanOrder{1,iChan}(1));
-        hs.csOrder{chanID,2}.Enable = 'on';
-        hs.csOrder{chanID,2}.String = num2str(opts.chrShift.chanOrder{1,iChan}(2));
-      else
-        hs.csJobset{chanID}.String = '-';
-        hs.csOrder{chanID,1}.String = '';
-        hs.csOrder{chanID,1}.Enable = 'off';
-        hs.csOrder{chanID,2}.String = '';
-        hs.csOrder{chanID,2}.Enable = 'off';
-      end
+    
+    if ~isempty(opts.chrShift.jobset{1,2})
+        hs.cs_ch1to2Jobset.String = opts.chrShift.jobset{1,2};
+        hs.cs_ch1to2_ch1numOrder.Enable = 'on';
+        hs.cs_ch1to2_ch1numOrder.String = num2str(opts.chrShift.chanOrder{1,2}(1));
+        hs.cs_ch1to2_ch2numOrder.Enable = 'on';
+        hs.cs_ch1to2_ch2numOrder.String = num2str(opts.chrShift.chanOrder{1,2}(2));
+    else
+        hs.cs_ch1to2Jobset.String = '-';
+        hs.cs_ch1to2_ch1numOrder.String = '';
+        hs.cs_ch1to2_ch1numOrder.Enable = 'off';
+        hs.cs_ch1to2_ch2numOrder.String = '';
+        hs.cs_ch1to2_ch2numOrder.Enable = 'off';
     end
+
+    if ~isempty(opts.chrShift.jobset{1,3})
+        hs.cs_ch1to3Jobset.String = opts.chrShift.jobset{1,3};
+        hs.cs_ch1to3_ch1numOrder.Enable = 'on';
+        hs.cs_ch1to3_ch1numOrder.String = num2str(opts.chrShift.chanOrder{1,3}(1));
+        hs.cs_ch1to3_ch3numOrder.Enable = 'on';
+        hs.cs_ch1to3_ch3numOrder.String = num2str(opts.chrShift.chanOrder{1,3}(2));
+    else
+        hs.cs_ch1to3Jobset.String = '-';
+        hs.cs_ch1to3_ch1numOrder.String = '';
+        hs.cs_ch1to3_ch1numOrder.Enable = 'off';
+        hs.cs_ch1to3_ch3numOrder.String = '';
+        hs.cs_ch1to3_ch3numOrder.Enable = 'off';
+    end
+%         if ch 2 -> 3 exist
+    if ~isempty(opts.chrShift.jobset{2,3})
+        hs.cs_ch2to3Jobset.String = opts.chrShift.jobset{2,3};
+        hs.cs_ch2to3_ch2numOrder.Enable = 'on';
+        hs.cs_ch2to3_ch2numOrder.String = num2str(opts.chrShift.chanOrder{2,3}(1));
+        hs.cs_ch2to3_ch3numOrder.Enable = 'on';
+        hs.cs_ch2to3_ch3numOrder.String = num2str(opts.chrShift.chanOrder{2,3}(2));
+    else
+        hs.cs_ch2to3Jobset.String = '-';
+        hs.cs_ch2to3_ch2numOrder.String = '';
+        hs.cs_ch2to3_ch2numOrder.Enable = 'off';
+        hs.cs_ch2to3_ch3numOrder.String = '';
+        hs.cs_ch2to3_ch3numOrder.Enable = 'off';
+    end
+
+%         hs.csJobset{iChan} = button(p,'-',[btnx cspany btnw h],@csOrderCB,tinyfont);
+%         hs.csOrder{iChan,1} = editbox(p,[],[editx1 cspany editw h],tinyfont);
+%         hs.csOrder{iChan,2} = editbox(p,[],[editx2 cspany editw h],tinyfont);
+
+%     chans = setdiff(1:3,opts.coordSystemChannel,'stable');
+%     for chanID = 1:(3-1)
+%       iChan = chans(chanID);
+%       if ~isempty(opts.chrShift.jobset{1,iChan})
+%         hs.csJobset{chanID}.String = opts.chrShift.jobset{1,iChan};
+%         hs.csOrder{chanID,1}.Enable = 'on';
+%         hs.csOrder{chanID,1}.String = num2str(opts.chrShift.chanOrder{1,iChan}(1));
+%         hs.csOrder{chanID,2}.Enable = 'on';
+%         hs.csOrder{chanID,2}.String = num2str(opts.chrShift.chanOrder{1,iChan}(2));
+%       else
+%         hs.csJobset{chanID}.String = '-';
+%         hs.csOrder{chanID,1}.String = '';
+%         hs.csOrder{chanID,1}.Enable = 'off';
+%         hs.csOrder{chanID,2}.String = '';
+%         hs.csOrder{chanID,2}.Enable = 'off';
+%       end
+%     end
     hs.csFilter.Value = opts.chrShift.filtering;
     hs.csAmplitude.String = num2str(opts.chrShift.intensityFilter*100);
     hs.csDistance.String = num2str(opts.chrShift.neighbourFilter);
@@ -684,8 +792,9 @@ function cropROICB(hObj,event)
     return
   end
   % Start waitbar.
-  waitmsg = 'Finding jobsets...';
-  hwait = waitbar(0,waitmsg);
+  waitmsg = sprintf('Cropped %d of %d', 0, length(v));
+  hwait = waitbar(0,waitmsg); %CCC removed for Sonoma freezing 2024.02.19
+  kitLog(waitmsg); %CCC addition to allow viewing of progress 2024.02.19
   % Loop over selected movies.
   for i=1:length(v)
     [crop,cropSize] = kitCropMovie(fullfile(movieDir,movieFiles{v(i)}));
@@ -697,10 +806,12 @@ function cropROICB(hObj,event)
         jobset.ROI(r).cropSize = cropSize(j,:);
       end
     end
-    waitbar(i/length(v),hwait,waitmsg);
+    waitmsg = sprintf('Cropped %d of %d', i, length(v));
+    kitLog(waitmsg); %CCC addition to allow viewing of progress 2024.02.19
+    waitbar(i/length(v),hwait,waitmsg); %CCC removed for Sonoma freezing 2024.02.19
   end
   populateROIBox();
-  close(hwait);
+  close(hwait); %CCC removed for Sonoma freezing 2024.02.19
 end
 
 function deleteROICB(hObj,event)
@@ -864,7 +975,7 @@ function neighbourChCB(hObj,event)
     end
   end
   
-  if ~strcmp(handles.mode,'chrshift') && any(strcmp(mapStrings(handles.coordSys.Value,coordSystemValues),{'Centre of mass','None'}))
+if ~strcmp(handles.mode,'chrshift') && any(strcmp(mapStrings(handles.coordSys.Value,coordSystemValues),{'None'})) %CCC edited removed {'Centre of mass'} as additional restriction 2022/10/06
     handles.neighbourMaskShapeText.Enable = 'off';
     handles.neighbourMaskShape.Value = 1;
     handles.neighbourMaskShape.Enable = 'off';
@@ -934,22 +1045,70 @@ function chromaticShiftCB(hObj,event)
     handles.csVectText.Enable = 'on';
     handles.csJobsetText.Enable = 'on';
     handles.csOrderText.Enable = 'on';
-    for iChan = 1:(3-1)
-      handles.csVect{iChan}.Enable = 'on';
-      handles.csArrow{iChan}.Enable = 'on';
-      handles.csJobset{iChan}.Enable = 'on';
-      if any(strcmp(handles.csJobset{iChan}.String,{'-','Unknown source'}))
-        handles.csOrder{iChan,1}.Enable = 'on';
-        handles.csOrder{iChan,2}.Enable = 'on';
-        handles.csOrder{iChan,1}.String = '1';
-        handles.csOrder{iChan,2}.String = num2str(iChan+1);
-      else
-        handles.csOrder{iChan,1}.Enable = 'off';
-        handles.csOrder{iChan,2}.Enable = 'off';
-        handles.csOrder{iChan,1}.String = '';
-        handles.csOrder{iChan,2}.String = '';
-      end
+    
+    handles.cs_ch1to2Vect.Enable = 'on';
+    handles.cs_ch1to2Arrow.Enable = 'on';
+    handles.cs_ch1to2Jobset.Enable = 'on';
+
+    handles.cs_ch1to3Vect.Enable = 'on';
+    handles.cs_ch1to3Arrow.Enable = 'on';
+    handles.cs_ch1to3Jobset.Enable = 'on';
+
+    handles.cs_ch2to3Vect.Enable = 'on';
+    handles.cs_ch2to3Arrow.Enable = 'on';
+    handles.cs_ch2to3Jobset.Enable = 'on';
+
+    if all(~strcmp(handles.cs_ch1to2Jobset.String,{'-','Unknown source'}))
+        handles.cs_ch1to2_ch1numOrder.Enable = 'on';
+        handles.cs_ch1to2_ch2numOrder.Enable = 'on';
+        handles.cs_ch1to2_ch1numOrder.String = '1';
+        handles.cs_ch1to2_ch2numOrder.String = num2str(1+1);
+    else
+        handles.cs_ch1to2_ch1numOrder.Enable = 'off';
+        handles.cs_ch1to2_ch2numOrder.Enable = 'off';
+        handles.cs_ch1to2_ch1numOrder.String = '';
+        handles.cs_ch1to2_ch2numOrder.String = '';
     end
+
+    if all(~strcmp(handles.cs_ch1to3Jobset.String,{'-','Unknown source'}))
+        handles.cs_ch1to3_ch1numOrder.Enable = 'on';
+        handles.cs_ch1to3_ch3numOrder.Enable = 'on';
+        handles.cs_ch1to3_ch1numOrder.String = '1';
+        handles.cs_ch1to3_ch3numOrder.String = num2str(2+1);
+    else
+        handles.cs_ch1to3_ch1numOrder.Enable = 'off';
+        handles.cs_ch1to3_ch3numOrder.Enable = 'off';
+        handles.cs_ch1to3_ch1numOrder.String = '';
+        handles.cs_ch1to3_ch3numOrder.String = '';
+    end
+
+    if all(~strcmp(handles.cs_ch2to3Jobset.String,{'-','Unknown source'}))
+        handles.cs_ch2to3_ch2numOrder.Enable = 'on';
+        handles.cs_ch2to3_ch3numOrder.Enable = 'on';
+        handles.cs_ch2to3_ch2numOrder.String = '2';
+        handles.cs_ch2to3_ch3numOrder.String = num2str(2+1);
+    else
+        handles.cs_ch2to3_ch2numOrder.Enable = 'off';
+        handles.cs_ch2to3_ch3numOrder.Enable = 'off';
+        handles.cs_ch2to3_ch2numOrder.String = '';
+        handles.cs_ch2to3_ch3numOrder.String = '';
+    end
+%     for iChan = 1:(3-1)
+%       handles.csVect{iChan}.Enable = 'on';
+%       handles.csArrow{iChan}.Enable = 'on';
+%       handles.csJobset{iChan}.Enable = 'on';
+%       if any(strcmp(handles.csJobset{iChan}.String,{'-','Unknown source'}))
+%         handles.csOrder{iChan,1}.Enable = 'on';
+%         handles.csOrder{iChan,2}.Enable = 'on';
+%         handles.csOrder{iChan,1}.String = '1';
+%         handles.csOrder{iChan,2}.String = num2str(iChan+1);
+%       else
+%         handles.csOrder{iChan,1}.Enable = 'off';
+%         handles.csOrder{iChan,2}.Enable = 'off';
+%         handles.csOrder{iChan,1}.String = '';
+%         handles.csOrder{iChan,2}.String = '';
+%       end
+%     end
     handles.csFilter.Enable = 'on';
   else
     handles.csMinSpotsText.Enable = 'off';
@@ -958,15 +1117,41 @@ function chromaticShiftCB(hObj,event)
     handles.csVectText.Enable = 'off';
     handles.csJobsetText.Enable = 'off';
     handles.csOrderText.Enable = 'off';
-    for iChan = 1:(3-1)
-      handles.csVect{iChan}.Enable = 'off';
-      handles.csArrow{iChan}.Enable = 'off';
-      handles.csJobset{iChan}.Enable = 'off';
-      handles.csOrder{iChan,1}.Enable = 'off';
-      handles.csOrder{iChan,2}.Enable = 'off';
-      handles.csOrder{iChan,1}.String = '';
-      handles.csOrder{iChan,2}.String = '';
-    end
+  
+    
+    handles.cs_ch1to2Vect.Enable = 'off';
+    handles.cs_ch1to2Arrow.Enable = 'off';
+    handles.cs_ch1to2Jobset.Enable = 'off';
+    handles.cs_ch1to2_ch1numOrder.Enable = 'off';
+    handles.cs_ch1to2_ch2numOrder.Enable = 'off';
+    handles.cs_ch1to2_ch1numOrder.String = ''; %CCC 2023.08.09
+    handles.cs_ch1to2_ch2numOrder.String = '';
+
+    handles.cs_ch1to3Vect.Enable = 'off';
+    handles.cs_ch1to3Arrow.Enable = 'off';
+    handles.cs_ch1to3Jobset.Enable = 'off';
+    handles.cs_ch1to3_ch1numOrder.Enable = 'off';
+    handles.cs_ch1to3_ch3numOrder.Enable = 'off';
+    handles.cs_ch1to3_ch1numOrder.String = ''; %CCC 2023.08.09
+    handles.cs_ch1to3_ch3numOrder.String = '';
+
+    handles.cs_ch2to3Vect.Enable = 'off';
+    handles.cs_ch2to3Arrow.Enable = 'off';
+    handles.cs_ch2to3Jobset.Enable = 'off';
+    handles.cs_ch2to3_ch2numOrder.Enable = 'off';
+    handles.cs_ch2to3_ch3numOrder.Enable = 'off';
+    handles.cs_ch2to3_ch2numOrder.String = ''; %CCC 2023.08.09
+    handles.cs_ch2to3_ch3numOrder.String = '';
+
+%     for iChan = 1:(3-1)
+%       handles.csVect{iChan}.Enable = 'off';
+%       handles.csArrow{iChan}.Enable = 'off';
+%       handles.csJobset{iChan}.Enable = 'off';
+%       handles.csOrder{iChan,1}.Enable = 'off';
+%       handles.csOrder{iChan,2}.Enable = 'off';
+%       handles.csOrder{iChan,1}.String = '';
+%       handles.csOrder{iChan,2}.String = '';
+%     end
     handles.csFilter.Value = 0;
     csFilterCB();
     handles.csFilter.Enable = 'off';
@@ -987,23 +1172,66 @@ function csFilterCB(hObj,event)
   end
 end
 
-function csOrderCB(hObj,event)
+    
+function ch1to2CB(hObj,event)
   [file,path] = uigetfile('*.mat','Select chromatic shift jobset file');
   if isequal(file,0)
     return
   end
-  for i=1:(3-1)
-    testPos(i) = handles.csJobset{i}.Position(2);
-  end
-  chan = find(testPos == hObj.Position(2));
-  handles.csJobset{chan}.String = file;
+  handles.cs_ch1to2Jobset.String = file;
   file = fullfile(path,file);
-  jobset.options.chrShift.jobset{1,chan+1} = file;
-  handles.csOrder{chan,1}.Enable = 'on';
-  handles.csOrder{chan,1}.String = jobset.options.chrShift.chanOrder{1,chan+1}(1);
-  handles.csOrder{chan,2}.Enable = 'on';
-  handles.csOrder{chan,2}.String = jobset.options.chrShift.chanOrder{1,chan+1}(2);
+  jobset.options.chrShift.jobset{1,2} = file;
+  handles.cs_ch1to2_ch1numOrder.Enable = 'on';
+  handles.cs_ch1to2_ch1numOrder.String = jobset.options.chrShift.chanOrder{1,2}(1);
+  handles.cs_ch1to2_ch2numOrder.Enable = 'on';
+  handles.cs_ch1to2_ch2numOrder.String = jobset.options.chrShift.chanOrder{1,2}(2);
 end
+
+function ch1to3CB(hObj,event)
+  [file,path] = uigetfile('*.mat','Select chromatic shift jobset file');
+  if isequal(file,0)
+    return
+  end
+  handles.cs_ch1to3Jobset.String = file;
+  file = fullfile(path,file);
+  jobset.options.chrShift.jobset{1,3} = file;
+  handles.cs_ch1to3_ch1numOrder.Enable = 'on';
+  handles.cs_ch1to3_ch1numOrder.String = jobset.options.chrShift.chanOrder{1,3}(1);
+  handles.cs_ch1to3_ch3numOrder.Enable = 'on';
+  handles.cs_ch1to3_ch3numOrder.String = jobset.options.chrShift.chanOrder{1,3}(2);
+end
+
+function ch2to3CB(hObj,event)
+  [file,path] = uigetfile('*.mat','Select chromatic shift jobset file');
+  if isequal(file,0)
+    return
+  end
+  handles.cs_ch2to3Jobset.String = file;
+  file = fullfile(path,file);
+  jobset.options.chrShift.jobset{2,3} = file;
+  handles.cs_ch2to3_ch2numOrder.Enable = 'on';
+  handles.cs_ch2to3_ch2numOrder.String = jobset.options.chrShift.chanOrder{2,3}(1); %CCC 2023.08.09
+  handles.cs_ch2to3_ch3numOrder.Enable = 'on'; %CCC 2023.08.09
+  handles.cs_ch2to3_ch3numOrder.String = jobset.options.chrShift.chanOrder{2,3}(2); %CCC 2023.08.09
+end
+
+% function csOrderCB(hObj,event)
+%   [file,path] = uigetfile('*.mat','Select chromatic shift jobset file');
+%   if isequal(file,0)
+%     return
+%   end
+%   for i=1:(3-1)
+%     testPos(i) = handles.csJobset{i}.Position(2);
+%   end
+%   chan = find(testPos == hObj.Position(2));
+%   handles.csJobset{chan}.String = file;
+%   file = fullfile(path,file);
+%   jobset.options.chrShift.jobset{1,chan+1} = file;
+%   handles.csOrder{chan,1}.Enable = 'on';
+%   handles.csOrder{chan,1}.String = jobset.options.chrShift.chanOrder{1,chan+1}(1);
+%   handles.csOrder{chan,2}.Enable = 'on';
+%   handles.csOrder{chan,2}.String = jobset.options.chrShift.chanOrder{1,chan+1}(2);
+% end
 
 function intensityOptionsCB(hObj,event)
   
@@ -1200,12 +1428,22 @@ function updateJobset()
   if handles.chromaticShift.Value
     chrShift = opts.chrShift;
     chrShift.minSpots = str2double(handles.csMinSpots.String);
-    chans = setdiff(1:3,handles.spotDetectChNum);
-    for iChan = 1:(3-1)
-      jChan = chans(iChan);
-      chrShift.chanOrder{opts.coordSystemChannel,jChan}(1) = str2double(handles.csOrder{iChan,1}.String);
-      chrShift.chanOrder{opts.coordSystemChannel,jChan}(2) = str2double(handles.csOrder{iChan,2}.String);
-    end
+
+    chrShift.chanOrder{1,2}(1) = str2double(handles.cs_ch1to2_ch1numOrder.String);
+    chrShift.chanOrder{1,2}(2) = str2double(handles.cs_ch1to2_ch2numOrder.String);
+
+    chrShift.chanOrder{1,3}(1) = str2double(handles.cs_ch1to3_ch1numOrder.String);
+    chrShift.chanOrder{1,3}(2) = str2double(handles.cs_ch1to3_ch3numOrder.String);
+
+    chrShift.chanOrder{2,3}(1) = str2double(handles.cs_ch2to3_ch2numOrder.String);
+    chrShift.chanOrder{2,3}(2) = str2double(handles.cs_ch2to3_ch3numOrder.String);
+
+%     chans = setdiff(1:3,handles.spotDetectChNum);
+%     for iChan = 1:(3-1)
+%       jChan = chans(iChan);
+%       chrShift.chanOrder{opts.coordSystemChannel,jChan}(1) = str2double(handles.csOrder{iChan,1}.String);
+%       chrShift.chanOrder{opts.coordSystemChannel,jChan}(2) = str2double(handles.csOrder{iChan,2}.String);
+%     end
     if handles.csFilter.Value
       chrShift.filtering = 1;
       chrShift.intensityFilter = str2double(handles.csAmplitude.String)/100;
@@ -1269,13 +1507,14 @@ function cellResult = getChromaticShiftResults(chrShift)
       intFilt = chrShift.intensityFilter/100;
       mS = kitLoadAllJobs(jS);
       if chrShift.filtering
-        mS = chrsFilterSpots(mS,'revert',1, ...
+        mS = chrsFilterSpots(mS,'revert',0, ...
           'neighbourFilter',neighFilt,'intensityFilter',intFilt, ...
-          'referenceChan',handles.spotDetectChNum);
+          'referenceChan',handles.spotDetectChNum); %CCC changed revert to 0 for poorly detected spots 2024.10.31
       end
       [result,~] = chrsCalculateChromaticShift(mS,[i j],...
           'filtered',1);
-      cellResult{i,j} = result; cellResult{j,i} = result.*[-1 -1 -1 1 1 1];
+      cellResult{i,j} = result;
+      cellResult{j,i} = result.*[-1 -1 -1 1 1 1];
     end
   end       
 end

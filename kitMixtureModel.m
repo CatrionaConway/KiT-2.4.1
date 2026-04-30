@@ -18,7 +18,7 @@ chrShift = job.options.chrShift.result{options.coordSystemChannel,channel};
 %% calculate alphaA based on pixel size
 %% (standards: 0.05 at 138.1nm; 0.5 at 69.4nm)
 if pixelSize(1)<0.1381 %otherwsie leave unchanged for large pixel sizes
-  options.mmf.alphaA = options.mmf.alphaA.*(options.mmf.alphaA + (0.1381-pixelSize(1))*8)/0.05;
+    options.mmf.alphaA = options.mmf.alphaA.*(options.mmf.alphaA + (0.1381-pixelSize(1))*8)/0.05;
 end
 %% NOTE TO SELF: Use scaling factor = 6.5 for 0.5, or 8 for 0.6
 
@@ -82,7 +82,7 @@ if neighbour
     initCoord(iImage).bg = nan(nSpotsOrig,2);
   end
 end
-
+debug(frames) = struct('spotsNoRef',[],'spotRef',[],'rejAmp',[],'rejDist',[]);  % A.D. addition to compare spots before and after mmf 07/02/2023
 % Go over all non-empty images ...
 for iImage = goodImages
   % Get frame.
@@ -93,6 +93,8 @@ for iImage = goodImages
   end
   % Get candidate maxima, and append spotIDs to the end
   cands = localMaxima(iImage).cands;
+
+
   if neighbour
     cands(:,end+1) = localMaxima(iImage).spotID;
   else
@@ -105,13 +107,13 @@ for iImage = goodImages
   % Impose opts with channel-specific mmfAddSpots and alphas.
   opts = options;
   opts.mmf.addSpots = opts.mmf.addSpots*~strcmp(options.spotMode{channel},'neighbour');
-  opts.mmf.alphaA = opts.mmf.alphaA(channel);
+  opts.mmf.alphaA = max(opts.mmf.alphaA);% This allows a higher threshold for spot rejection during amplitude F-testing. A.D. edit mmf 07/02/2023
   opts.mmf.alphaD = opts.mmf.alphaD(channel);
   opts.mmf.alphaF = opts.mmf.alphaF(channel);
   % Run mixture model fitting.
   [coordList,spotID,ampList,bgList,rejects] = ...
       mixtureModelFit(cands,imageRaw,psfSigma,opts,updProg);
-  
+
   elapsedTime = etime(clock,startTime);
   if options.mmf.maxMmfTime > 0 && elapsedTime > options.mmf.maxMmfTime
     warning('Mixture-model fitting taking excessive time (%g min per frame). Aborting.',elapsedTime/60);
@@ -143,7 +145,10 @@ for iImage = goodImages
       plot(coordList(:,1),coordList(:,2),'rx');
     end
 
-    title('MMF fitted particles (r), cands (b), amp rej (g), dist rej (y)');
+%     title('MMF fitted particles (r), cands (b), amp rej (g), dist rej (y)');
+    title(['Frame: ' num2str(iImage) ', Pre MMF: ' num2str(size(cands,1)) ',' ...
+        ' Post MMF: ' num2str(size(coordList,1)) ',\newlineMMF fitted particles (r),' ...
+        ' cands (b), amp rej (g), dist rej (y)'], 'FontSize',14,'FontWeight','bold','HorizontalAlignment','center');
     hold off;
     drawnow;
     switch options.debug.showMmfFinal
@@ -215,7 +220,6 @@ for iImage = goodImages
 end
 
 %% Post-processing
-
 %sort list of empty frames, keep only unique frames
 emptyFrames = unique(emptyFrames);
 

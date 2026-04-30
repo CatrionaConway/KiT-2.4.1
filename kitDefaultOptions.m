@@ -26,7 +26,7 @@ opts.coordMode{1} = 'gaussian'; % Possible values: centroid, gaussian, none
 opts.coordMode{2} = 'gaussian';
 opts.coordMode{3} = 'none';
 opts.coordMode{4} = 'none';
-opts.coordSystem = 'plate'; % Possible values: plate, image, com, none
+opts.coordSystem = 'com'; % Possible values: plate, image, com, none %CCC edit from plate 2023.03.22
 opts.coordSystemChannel = 1;
 
 opts.tasks = 1:9;
@@ -36,7 +36,7 @@ chrShift.result = repmat({zeros(1,6)},4,4);
 chrShift.jobset = repmat({[]},4,4);
 for i=1:4; for j=1:4; chrShift.chanOrder{i,j} = [i j]; end; end
 chrShift.coordinateAdjustments = repmat({zeros(1,3)},4,4);
-chrShift.minSpots = 20;
+chrShift.minSpots = 40;
 chrShift.filtering = 0;
 chrShift.intensityFilter = 0.25; % ratio of spot intensity with max intensity
 chrShift.neighbourFilter = 0.75; % in um, min distance between spots
@@ -44,7 +44,7 @@ chrShift.regionFilter = 1; % number of regions to divide chromatic shift images
 opts.chrShift = chrShift;
 
 % Maki options.
-opts.minSpotsPerFrame = 20;
+opts.minSpotsPerFrame = 40;
 opts.maxSpotsPerFrame = 150;
 opts.betterBackground = 0; % 1 == mask signal before taking background.
 opts.fitCloud = 0; % 1 == use max evector as normal axis.
@@ -90,7 +90,7 @@ opts.momentPrctile = 99; % percentile to threshold image at before computing
 
 % Neighbouring spot localisation.
 neighbourSpots.maskRadius = 0.3; % um
-neighbourSpots.maskShape = 'semicirc';
+neighbourSpots.maskShape = 'circle'; %CCC change from semicirc 2023.03.22
 neighbourSpots.maskConeAngle = 10; % degrees, only used with maskShape=='cone'.
 neighbourSpots.channelOrientation = 1:4; % from inner to outer
 neighbourSpots.timePoints = repmat({[]},1,4);
@@ -106,7 +106,7 @@ intensity.maskShape = 'circle';
 intensity.maskConeAngle = 10; % degrees, only used with maskShape=='cone'.
 intensity.poleShift = 0; % um
 intensity.otherSpotSearchRadius = 0;
-intensity.gaussFilterSpots = 0;
+intensity.gaussFilterSpots = 1;
 opts.intensity = intensity;
 
 % Manual spot detection options.

@@ -5,21 +5,21 @@ function compiledInts = dublIntensityMeasurements(movies,varargin)
 %    DUBLINTENSITYMEASUREMENTS(MOVIES,...) Provides all kinetochore
 %    intensity measurements for all sisters within all cells across all
 %    experiments. The resulting structure provides the tools for deriving
-%    population-level intensity analyses for an experiment. Options are 
-%    available.
+%    population-level intensity analyses for an experiment. Works for
+%    initCoord data, i.e. unpaired movies. Options are available.
 %
 %    Options, defaults in {}:-
 %
 %    channels: {[1 2]} or pair of numbers from 1 to 3. The channels between
 %       which to make intensity measurements.
 %
-%    refMarker: {'self'}, 'inner' or 'outer'. The marker around which
+%    refMarker: 'self', {'inner'} or 'outer'. The marker around which
 %       intensity measurements are measured. 'self' means intensity
 %       measurements are measured about it's own spot centre, while 'inner'
 %       and 'outer' mean intensity measurements are measured about the
 %       inner or outer kinetochore marker, respectively.
 %
-%    paired: 0 or {1}. Whether or not to take paired measurements, or raw
+%    paired: {0} or 1. Whether or not to take paired measurements, or raw
 %       spot-by-spot measurements.
 %
 %    prevMeas: {[]} or a structure previously generated. A structure of
@@ -32,13 +32,13 @@ function compiledInts = dublIntensityMeasurements(movies,varargin)
 %       spots to be included in the data collection.
 %
 %
-% Copyright (c) 2018 C. A. Smith
+% Copyright (c) 2018 C. A. Smith, modified August 2023 by C. C. Conway
 
 % default options
 opts.category = [];
 opts.channels = [1 2];
-opts.refMarker = 'self';
-opts.paired = 1;
+opts.refMarker = 'inner';
+opts.paired = 0;
 opts.prevMeas = [];
 opts.spotSelection = [];
 % user options
@@ -146,6 +146,13 @@ for iExpt = 1:numExpts
         continue
       end
       
+      if isfield(theseMovies{iMov}, 'keep')
+        if ~theseMovies{iMov}.keep
+            noDS = [noDS; iExpt movNum];
+            continue
+        end
+      end
+
       % get dataStructs
       dSinner = theseMovies{iMov}.dataStruct{chanVect(1)};
       dSouter = theseMovies{iMov}.dataStruct{chanVect(2)};

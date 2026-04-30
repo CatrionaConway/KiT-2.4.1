@@ -4,6 +4,7 @@ function kitRun(desc)
 %  Run kitRun('help') for a more descriptive run screen.
 %
 % Copyright (c) 2018 C. A. Smith
+% Modified by C. C. Conway and A. Daniyan (2022)
 
 % Check whether user has asked for help.
 if nargin<1
@@ -164,7 +165,7 @@ function hs = createControls(desc)
 end
 
 function newRunCB(hObj,event)
-  kitLog('Opening jobset setup window')
+  kitLog('Opening jobset setup window');
   hs = handles;
   % run GUI to make new jobset
   hs.jobset = [];
@@ -173,7 +174,7 @@ function newRunCB(hObj,event)
   guiObj=findobj(handles.fig,'Enable','on');
   set(guiObj,'Enable','inactive');
   
-  jobset = kitSetupJob;
+  jobset = kitSetupJob; %AD and CCC edits on kitSetupJob
   
   % Re-activate GUI.
   set(guiObj,'Enable','on');
@@ -194,7 +195,7 @@ function newRunCB(hObj,event)
 end
 
 function loadRunCB(hObj,event)
-  kitLog('Loading jobset')
+  kitLog('Loading jobset');
   hs = handles;
   % run GUI to make new jobset
   hs.jobset = [];
@@ -215,17 +216,17 @@ function editRunCB(hObj,event)
   hs = handles;
   % check if a jobset is loaded
   if ~isfield(hs,'jobset') || isempty(hs.jobset)
-    errorbox('No job yet created or loaded.')
+    errorbox('No job yet created or loaded.');
     return
   end
-  kitLog('Opening jobset setup window with loaded job')
+  kitLog('Opening jobset setup window with loaded job');
   
   % Turn off the GUI during processing.
   guiObj=findobj(handles.fig,'Enable','on');
   set(guiObj,'Enable','inactive');
   
   hs.jobset = kitJobset(hs.jobset);
-  jobset = kitSetupJob(hs.jobset);
+  jobset = kitSetupJob(hs.jobset); %AD and CCC edit on kitSetupJob
   
   % Re-activate GUI.
   set(guiObj,'Enable','on');
@@ -265,10 +266,10 @@ function filterSpotsCB(hObj,event)
   hs = handles;
   % check if a jobset is loaded
   if ~isfield(hs,'jobset') || isempty(hs.jobset)
-    errorbox('No job yet created or loaded.')
+    errorbox('No job yet created or loaded.');
     return
   end
-  kitLog('Starting manual spot filtering')
+  kitLog('Starting manual spot filtering');
   
   % Turn off the GUI during processing.
   guiObj=findobj(handles.fig,'Enable','on');
@@ -285,10 +286,10 @@ function filterCellsCB(hObj,event)
   hs = handles;
   % check if a jobset is loaded
   if ~isfield(hs,'jobset') || isempty(hs.jobset)
-    errorbox('No job yet created or loaded.')
+    errorbox('No job yet created or loaded.');
     return
   end
-  kitLog('Starting manual cell filtering')
+  kitLog('Starting manual cell filtering');
   
   % Turn off the GUI during processing.
   guiObj=findobj(handles.fig,'Enable','on');
@@ -305,10 +306,10 @@ function sisterPairingCB(hObj,event)
   hs = handles;
   % check if a jobset is loaded
   if ~isfield(hs,'jobset') || isempty(hs.jobset)
-    errorbox('No job yet created or loaded.')
+    errorbox('No job yet created or loaded.');
     return
   end
-  kitLog('Starting manual pairing of sister kinetochores')
+  kitLog('Starting manual pairing of sister kinetochores');
   
   % Turn off the GUI during processing.
   guiObj=findobj(handles.fig,'Enable','on');
@@ -335,24 +336,33 @@ function executeCB(hObj,event)
   pause(1);
   
   % Run the job.
-  kitRunJob(handles.jobset);%,'tasks',handles.jobset.options.tasks);
+  progh = waitbar(1/length(handles.jobset.ROI),sprintf('Tracking progress (%d/%d)',1,length(handles.jobset.ROI))); %CCC addition
+  kitRunJob(handles.jobset,'callback',@trackProgress);%,'tasks',handles.jobset.options.tasks); %CCC edit on kitRunJob
+  delete(progh);
   
   % We turn back on the interface
   set(guiObj,'Enable','on');
   handles.runBtn.String = 'Re-run';
+
+function trackProgress(idx)
+  waitbar((idx+1)/length(handles.jobset.ROI),progh,sprintf('Tracking progress (%d/%d)',(idx+1),length(handles.jobset.ROI)));
 end
+
+end
+
+
 
 function cuplCB(hObj,event)
   hs = handles;
   % check if a jobset is loaded
   if ~isfield(hs,'jobset') || isempty(hs.jobset)
-    errorbox('No job yet created or loaded.')
+    errorbox('No job yet created or loaded.');
     return
   elseif ~strcmp(hs.jobset.options.jobProcess,'zandt')
-    errorbox('Loaded jobset is not a tracking job.')
+    errorbox('Loaded jobset is not a tracking job.');
     return
   end
-  kitLog('Starting CupL analysis')
+  kitLog('Starting CupL analysis');
   
   % Turn off the GUI during processing.
   guiObj=findobj(hs.fig,'Enable','on');
@@ -366,7 +376,7 @@ function cuplCB(hObj,event)
 end
 
 function dublCB(hObj,event)
-  kitLog('Starting DubL analysis')
+  kitLog('Starting DubL analysis');
   
   % Turn off the GUI during processing.
   guiObj=findobj(handles.fig,'Enable','on');

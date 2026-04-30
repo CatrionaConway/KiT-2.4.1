@@ -45,7 +45,7 @@ for c=1:min([maxMergeChannels, metadata.nChannels])
   maxProj = zeros(metadata.frameSize(1:2));
   for f=1:length(frameList)
     if progress
-      waitbar(f/length(frameList),h);;
+      waitbar(f/length(frameList),h);
     end
     % Read stack.
     if isempty(zPlane)
@@ -75,9 +75,18 @@ if progress
   close(h);
 end
 figH=figure;
+% closefig = uicontrol(figH);
+% closefig.String = 'Close';
+% closefig.Callback = @closeViewCB;
 imshow(rgbImg);
 
 if ~isempty(roi)
   rectangle('Position',roi,'LineWidth',2,'EdgeColor','y');
+end
+
+%     function closeViewCB(src, event)
+%         close(figH);
+%     end
+
 end
 

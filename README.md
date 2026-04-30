@@ -1,10 +1,8 @@
 KiT (Kinetochore Tracking) software
 ===================================
 
-[![DOI](https://zenodo.org/badge/111115260.svg)](https://zenodo.org/badge/latestdoi/111115260)
-
-KiT is a MATLAB program for tracking kinetochores in microscopy movies in 2D or
-3D, and in multiple channels.
+KiT is a MATLAB program for tracking kinetochores in microscopy images and movies
+in 2D or 3D, and in multiple channels.
 
 This software is licensed for use under the GNU GPL v3 license. See LICENSE file
 for details.
@@ -12,38 +10,36 @@ for details.
 Installation
 ------------
 
-No installation is necessary, simply copy the source code to the directory of
-your choice. Enter that directory within MATLAB (use directory toolbar at top,
-or 'cd' command) and then enter commands.
+No installation is necessary, simply copy the source code to the directory of your
+choice. Enter that directory within MATLAB (use directory toolbar at top, or 'cd'
+command) and then enter commands.
 
 Usage
 -----
 
-An tracking experiment is organized in KiT as a 'jobset' stored in a
-mat-file. To create a jobset:
+Detailed instructions for single-timepoint tracking for Mad2 pseudo-timeline creation
+are provided in the accompanying document 'KiT how to v2.4.1.pdf'. For live-cell
+tracking, please see 'KiT2manual_2.1.11.pdf' for a legacy document on how to do this.
 
-   jobset = kitGUI
+A tracking experiment is organized in KiT as a 'jobset' stored in a mat-file. To
+create a jobset:
 
-This will display a GUI to allow modification of tracking parameters. Click
-'Select directory' to choose a directory to search for movie files. Select the
-movies to analyse by highlighting them in the list and click Add ROI. For each
-movie, select one or more ROIs around the cell(s) to be tracked. Double click
-after drawing each ROI to save it. After ROI selection, configure tracking
-parameters. Typically the default tracking parameters will be fine, but may need
-to be changed on a case-by-case basis. Choose a name for the jobset. Finally,
-click either 'Execute' to run tracking immediately, or 'Save' to run later.
+	kitRun
 
-To run tracking on the jobset manually:
+This will display a GUI that will enable you to load in or create new jobsets. If you
+choose to create a new jobset, you will have the options of 'Tracking' for a movie,
+'Single timepoint' for fixed cell images, or 'Chromatic shift' (should be use on
+single-timepoint images).
 
-   kitRunJobs(jobset);
-
-or, to run as parallel batch jobs:
-
-   kitRunJobs(jobset,'parallel',1);
-
-or, to run on just a subset of movies, e.g. 2, 4 and 6:
-
-   kitRunJobs(jobset,'subset',[2 4 6]);
+This will display a GUI to allow modification of tracking parameters. Click 'Select
+directory' to choose a directory to search for image files. Select the images to
+analyse by highlighting them in the list and click 'Add' or 'Add and Crop'. If 'Add
+and Crop' was selected, for each image draw one or more ROI(s) around the cell(s) to
+be tracked. Double click in each ROI after drawing to save it. After ROI selection,
+configure tracking parameters. Typically the default tracking parameters will be fine,
+but may need to be changed on a case-by-case basis. Choose a name for the jobset.
+Validate your data, then click 'Save jobset' to return to the main KiT window. You
+can click 'Run job' to run tracking immediately, or 'Close' to come back to it later.
 
 After tracking is complete you will find a file named something like
 'kittracking001_expname_moviefile.mat', where expname is replaced with the name of
@@ -66,39 +62,12 @@ jobset:
 
 Many functions within KiT have optional parameters. The 'help' command is your
 friend here...
-
-
-Quick analysis and diagnostics
-------------------------------
-
-Assuming you've loaded a jobset, as described above, you can quickly examine how
-well tracking worked and generate some basic plots using the analysis GUI:
-
-   kitAnalysis(jobset)
-
-Advanced usage
---------------
-
-Multiple jobsets may be analyzed with one command:
-   kitMultiJobsetRun(filenames);
-where filenames is a cell array for jobset filenames.
-
-Quick movies showing tracked spots can be rendered using:
-   kitMakeSpotMovie(job);
-
-There are many options for this function (see 'help kitMakeSpotMovie'). In
-particular try setting rotate, slow and plotPlane, e.g.
-   kitMakeSpotMovie(job,'rotate',1,'slow',0.1,'plotPlane',1);
-
-There are more options to control tracking than those available in the GUI. Look
-at jobset.options, but you will have to inspect the code comments for
-documentation.
-
+ 
 
 Bugs
 ----
 
-Send bug or crash reports and feature requests to jonathan.armond@warwick.ac.uk.
+Send bug or crash reports and feature requests to catriona.c.conway(at)warwick.ac.uk.
 
 Include:
   - Brief description of steps to reproduce error.
@@ -128,6 +97,11 @@ Credits
   measurement, multiple channel tracking, and movie rendering. He also made a
   number of improvements toward code cleanliness and efficiency.
 
+- C. C. Conway contributed bugfixes and additions for fixed cell pseudo-timeline
+  creation and graph plotting.
+
+- A. Daniyan contributed bugfixes.
+
 
 The KiT package contains code from various other sources. See file headers to
 identity sources and licenses.
@@ -136,7 +110,7 @@ identity sources and licenses.
 MATLAB requirements
 --------------------
 
-MATLAB R2014b
+MATLAB R2014b-2024b (Intel installation)
 MATLAB Image Processing Toolbox 9.1
 MATLAB Statistics Toolbox 9.1
 
@@ -148,5 +122,5 @@ For parallel execution of tracking
 For adaptive threshold particle detection
     MATLAB Global Optimization Toolbox 3.3
 For correction of photobleaching in intensity data and enhancing
-adaptice particle finding algorithm
+adaptive particle finding algorithm
     MATLAB Curve Fitting Toolbox 3.5

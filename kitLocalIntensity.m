@@ -2,6 +2,7 @@ function job=kitLocalIntensity(job, reader, metadata, channel, opts)
 % KITLOCALINTENSITY Measure intensity local to kinetochores
 %
 % Copyright (c) 2018 C A Smith
+% Modified by C. C. Conway (2022)
 
 %% Preparation: get metadata, produce structures
 
@@ -14,8 +15,9 @@ if length(job.dataStruct)<channel || ~isfield(job.dataStruct{channel},'initCoord
 else
   refChan = channel;
 end
-chrShift = job.options.chrShift.result{job.options.coordSystemChannel,channel};
-chrShift = chrShift(1:3)./metadata.pixelSize(1:3);
+%chrShift = job.options.chrShift.result{job.options.coordSystemChannel,channel};
+%chrShift = chrShift(1:3)./metadata.pixelSize(1:3);
+% 2022.10.06 CCC removed
 initCoord = job.dataStruct{refChan}.initCoord;
 planeFit = job.dataStruct{refChan}.planeFit;
 if nFrames==1 || ~isfield(job.dataStruct{refChan},'trackList')
@@ -89,7 +91,14 @@ prog = kitProgress(0);
 chans = find(opts.execute);
 nChans = length(chans);
 for iChan = chans
-
+    % get chromatic shift - CCC addition 2022.10.06
+    % chromatic shift from refChan to coordinate channel
+    chrShift_coordSys = job.options.chrShift.result{refChan, job.options.coordSystemChannel};
+    % chromatic shift from coordinate channel to channel under consideration
+    chrShift_iChan = job.options.chrShift.result{job.options.coordSystemChannel, iChan};
+    chrShift = chrShift_coordSys + chrShift_iChan;
+    chrShift = chrShift(1:3)./metadata.pixelSize(1:3);
+    
     % read whole movie
     if length(job.ROI)>1
       movie = kitReadWholeMovie(reader, metadata, iChan, job.ROI(job.index).crop);

@@ -8,6 +8,8 @@ function kitShowSisters(job,varargin)
 %
 %    channel: {1}, 2 or 3. Which channel to show.
 %
+%    channelPlot {1}, 2 or 3. Which channel to plot for background
+%
 %    contrast: {[0.1 1]} or similar two-element vector. Range over which to
 %           contrast images. Tips:
 %               - Increase brightness by changing to [0.1 0.9]
@@ -25,6 +27,7 @@ function kitShowSisters(job,varargin)
 % Copyright (c) 2017 C. A. Smith
 
 opts.channel = 1;
+opts.channelPlot = 1;
 opts.contrast = [0.1 1];
 opts.plotCoords = 1;
 opts.subset = [];
@@ -50,7 +53,7 @@ fig_m=ceil(nSisters/fig_n);
 % open movie
 [~,reader] = kitOpenMovie(fullfile(job.movieDirectory,job.ROI.movie),'valid',job.metadata,0);
 % read stack
-img = kitReadImageStack(reader,job.metadata,opts.timePoint,opts.channel,job.ROI.crop,0);
+img = kitReadImageStack(reader,job.metadata,opts.timePoint,opts.channelPlot,job.ROI.crop,0);
 
 % show each sister
 ctr = 1;

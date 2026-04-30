@@ -15,6 +15,7 @@ function job=kitFindCoords(job, reader, channel)
 % Created by: J. W. Armond
 % Modified by: C. A. Smith
 % Copyright (c) 2016 C. A. Smith
+% Modified by C. C. Conway (2022)
 
 % Method of fixing spot locations: centroid or Gaussian MMF, or none.
 method = job.options.coordMode{channel};
@@ -71,13 +72,12 @@ switch spotMode
 			  options.robustObjectiveFn,...
                           options.debug.showAdaptive);
 
+
   case 'wavelet'
     kitLog('Detecting particle candidates using multiscale wavelet product');
-    if options.waveletLevelAdapt
      options.waveletLevelThresh = waveletAdapt(movie,options);
      job.options = options;
      kitSaveJob(job); % Record used value.
-    end
 
     for i=1:nFrames
       img = movie(:,:,:,i);
@@ -87,7 +87,7 @@ switch spotMode
   case 'neighbour'
     kitLog('Detecting particle candidates using neighbouring channel');
     refDataStruct = job.dataStruct{options.coordSystemChannel};
-    [spots,spotIDs] = neighbourSpots(movie,refDataStruct,channel,job.metadata,options);
+    [spots,spotIDs] = neighbourSpots(movie,refDataStruct,channel,job.metadata,options); %CCC edit from neighbourSpots 2022/10/19
     
   case 'manual'
     kitLog('Detecting particle candidates using manual detection');
@@ -147,7 +147,7 @@ switch method
     job = kitCentroid(job,movie,localMaxima,channel);
   case 'gaussian'
     job = kitMixtureModel(job,movie,localMaxima,channel);
-  case 'norefine'
+    case 'none' % Edit from 'norefine' to 'none' A.D. 07/02/2023
     % No refinement. Copy localMaxima to initCoords.
     initCoord(1:nFrames) = struct('allCoord',[],'allCoordPix',[],'nSpots',0, ...
                                   'amp',[],'bg',[]);

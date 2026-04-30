@@ -30,6 +30,7 @@ function kitRunJob(jobset,varargin)
 % Created by: J. W. Armond
 % Modified by: C. A. Smith
 % Copyright (c) 2018 C. A. Smith
+% Modified by C. C. Conway and A. Daniyan (2022)
 
 % Check minimum MATLAB version.
 % FIXME Check minimum toolbox versions also.
@@ -125,7 +126,7 @@ if strcmp(options.exec,'pbs')
   if ~isempty(options.email)
     cmd = [cmd ' -m e -M ' options.email];
   end
-  cmd = [cmd ' private/pbstemplate.pbs'],
+  cmd = [cmd ' private/pbstemplate.pbs'];
   [status,result] = system(cmd);
   if status~=0
     error('Error submitting PBS job: %s',result);
@@ -135,11 +136,11 @@ else
     switch options.exec
       case 'batch'
         kitLog('Submitting tracking job %d', i);
-        batchJob{i} = batch(@kitTrackMovie, 1, {jobs{i},options.tasks});
+        batchJob{i} = batch(@kitTrackMovie, 1, {jobs{i},options.tasks}); %CCC 2022/10/11
       case 'serial'
         try
           kitLog('Tracking job %d', i);
-          kitTrackMovie(jobs{i},options.tasks);
+          kitTrackMovie(jobs{i},options.tasks); %CCC 2022/10/11
           if ~isempty(options.callback)
             options.callback(i);
           end
@@ -204,6 +205,8 @@ end
 diagfile = fullfile(pathstr,[diagfile '.txt']);
 fid = fopen(diagfile,'wt');
 C = onCleanup(@() fclose(fid));
-c = 1:length(jobset.options.coordMode);
-cindx = ~strcmp(jobset.options.coordMode, 'none');
-kitJobsetDiagnostics(jobset,c(cindx),0,fid);
+for c = 1:length(jobset.options.coordMode) %CCC edit taken from KiT v2.1.10
+  if ~strcmp(jobset.options.coordMode{c}, 'none') %CCC edit taken from KiT v2.1.10
+    kitJobsetDiagnostics(jobset,c,0,fid); %CCC edit taken from KiT v2.1.10
+  end %CCC edit taken from KiT v2.1.10
+end %CCC edit taken from KiT v2.1.10

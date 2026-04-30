@@ -5,6 +5,7 @@ function [spots,spotIDs] = neighbourSpots(movie,refDataStruct,channel,metadata,o
 % Created by: J. W. Armond
 % Modified by: C. A. Smith
 % Copyright (c) 2017 C. A. Smith
+% Edited 2022 C. C. Conway
 
 %% Input + initialization
 
@@ -168,8 +169,9 @@ switch options.jobProcess
               
               % define and check the image range
               range = [coords(1)-r coords(1)+r;...
-                       coords(2)-r coords(2)-r;...
+                       coords(2)-r coords(2)+r;...
                        coords(3)   coords(3) ];
+              % CCC edit 2022/10/19 from coords(2)-r coords(2)-r to coords(2)-r coords(2)+r
 
               if any(isnan(range(:))) || any(range(:,1)<=0) || any(range(:,2)>imageSize(1:3)')
                   continue
@@ -259,8 +261,9 @@ switch options.jobProcess
 
       % define and check the image range
       range = [coords(1)-r coords(1)+r;...
-               coords(2)-r coords(2)-r;...
+               coords(2)-r coords(2)+r;...
                coords(3)   coords(3) ];
+     % CCC edit 2022/10/19 from coords(2)-r coords(2)-r to coords(2)-r coords(2)+r
            
       if any(isnan(range(:))) || any(range(:,1)<=0) || any(range(:,2)>imageSize(1:3)')
           continue
