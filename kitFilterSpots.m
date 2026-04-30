@@ -3,8 +3,13 @@ function kitFilterSpots(jobset,varargin)
 % spots from a JOBSET.
 %
 % Copyright (c) 2018 C. A. Smith
+% Modified by C. C. Conway (2022)
 
 % Define colours for rectangles.
+scriptOpts.startMovie = 1; %CCC 2024.01.17
+scriptOpts.suggestExcl = 0;
+scriptOpts = processOptions(scriptOpts,varargin{:}); %CCC 2024.01.17
+
 handles.col = [1 0   0;...
                0 0.75 0];
            
@@ -23,10 +28,16 @@ if nFrames > 1
 end
 
 % Predefine some handles required during looping
-handles.movID = 1;
-handles.prevEnable = 'off';
+handles.movID = scriptOpts.startMovie; %CCC 2024.01.17, change from 1
+if handles.movID == 1 %CCC 2024.01.17
+    handles.prevEnable = 'off';
+else %CCC 2024.01.17
+    handles.prevEnable = 'on'; %CCC 2024.01.17
+end %CCC 2024.01.17
 handles.nextEnable = 'on';
 handles.nextChan = 0;
+handles.changeZoom = 0;
+handles.zoom = 1;
 
 % Start progress.
 prog = kitProgress(0);
@@ -43,7 +54,11 @@ while ~handles.stop
     % check whether there is any data contained within this movie
     if ~isfield(job{iMov},'dataStruct') || ~isfield(job{iMov}.dataStruct{iChan},'failed') || job{iMov}.dataStruct{iChan}.failed
         fprintf('Analysis failed, or no data contained in this movie, so skipping to next movie \n');
-        handles.movID = handles.movID+1;
+        if handles.movID == handles.nMovs %CCC 2024.01.17
+            handles.stop = 1; %CCC 2024.01.17
+        else %CCC 2024.01.17
+            handles.movID = handles.movID+1;
+        end %CCC 2024.01.17
         continue
     end
     % get dataStruct
@@ -68,34 +83,51 @@ while ~handles.stop
     end
     dS.rawData = raw;
     job{iMov}.dataStruct{iChan} = dS;
+
+    % if wanting to suggest spots to omit based on less than 25% of max 20%
+    % of KT amplitude intensity
+    if scriptOpts.suggestExcl
+        if handles.chanID == opts.coordSystemChannel
+            sortedAmps = sort(rmmissing(dS.rawData.initCoord.amp(:,1)), 'descend');
+            nTop20pct = ceil(length(sortedAmps)/5);
+            intTop20pct = mean(sortedAmps(1:nTop20pct), 'omitnan');
+            minIntensity_25pct = intTop20pct*0.25;
+            belowThreshold = find(dS.rawData.initCoord.amp(:,1) < minIntensity_25pct);
+            intFilteredNonNaNs = setdiff(nonNaNs, belowThreshold);
+        end
+    end
     
     % get number of spots
     nSpots = size(dS.initCoord.allCoord,1);
     handles.nSpots = nSpots;
-
+    
     % show all spots - defined using tracks
-    rectDims = griddedSpots(job{iMov},'channel',handles.chanID);
+    rectDims = griddedSpots(job{iMov},'channel',handles.chanID,'zoomed',handles.zoom);
     
     % get image information
     rectPos = rectDims(:,1:2);
     rectWid = rectDims(1,3);
     handles.rectPos = rectPos;
     handles.rectWid = rectWid;
-    if handles.nextChan
-      handles.keep = ismember(handles.keep,nonNaNs);
+    if handles.nextChan || handles.changeZoom
+      keptSpots = handles.keep .* [1:nSpots];
+      handles.keep = ismember(keptSpots,nonNaNs);
+    elseif scriptOpts.suggestExcl
+      handles.keep = ismember(1:nSpots,intFilteredNonNaNs);
     else
       handles.keep = ismember(1:nSpots,nonNaNs);
     end
+    %handles.keep
     % reset channel information if necessary
     handles.nextChan = 0;
-    
+    handles.changeZoom = 0;
+
     % draw rectangles
     hold on
     for iSpot = 1:nSpots
         % get the colour for this spot
         keep = handles.keep(iSpot);
         icol = handles.col(keep+1,:);
-        iSpot
         % draw the rectangle
         rectangle('Position',[rectPos(iSpot,:)-0.5 rectWid rectWid],...
             'EdgeColor',icol,'LineWidth',3);
@@ -106,7 +138,7 @@ while ~handles.stop
     figpos = get(gcf,'Position');
     dx = 2.5; ddx = 1;
     % make label at top left for instructions
-    x = dx; y = figpos(4)-(btnh+ddx);
+    x = dx; y = figpos(4)-(btnh+ddx/2);
     labw = 60;
     handles.instructions = label(gcf,'Click on spots to keep (green) or remove (red).',[x y labw h],12);
     % add all buttons: finish, next and previous
@@ -119,11 +151,19 @@ while ~handles.stop
     handles.prevBtn = button(gcf,'Prev',[x y btnw(2) btnh],@prevMovCB);
     handles.prevBtn.Enable = handles.prevEnable;
     % deselect all
-    x = figpos(3)-(btnw(1)+dx); y = dx;
+    x = figpos(3)-(btnw(1)+dx); y = ddx;
 %     handles.deselectBtn = button(gcf,'Deselect all',[x y btnw(1) btnh],@deselectAllCB);
     handles.invertBtn = button(gcf,'Invert all',[x y btnw(1) btnh],@invertCB);
-    x = x-(btnw(1)+dx); y = dx;
+    x = x-(btnw(1)+dx); y = ddx;
     handles.nextChanBtn = button(gcf,'Next chan',[x y btnw(1) btnh],@nextChanCB);
+    x = x-((btnw(1)+dx)*2); y = ddx;
+    handles.intCircleBtn = button(gcf,'Show/hide intensity radius',[x y btnw(1)*2+dx btnh],@showIntRadCB);
+    x = x-(btnw(1)+dx); y = ddx;
+    handles.changeZoomBtn = button(gcf,'Change zoom',[x y btnw(1) btnh],@changeZoomCB);
+    x = x-(btnw(1)+dx); y = ddx;
+    handles.nKTs = label(gcf,sprintf('KTs = %d', length(find(handles.keep))),[x y btnw(1) h],12);
+
+
     
     % set up remove environment
     set(get(gca,'Children'),'ButtonDownFcn',@rmvCB);
@@ -137,7 +177,11 @@ while ~handles.stop
         close(gcf);
         continue
     end
-    
+
+    if handles.changeZoom
+        close(gcf);
+        continue
+    end
     % get the spots requiring removal
     rmvList = find(~handles.keep);
     
@@ -153,7 +197,12 @@ while ~handles.stop
       for jChan = handles.chans
         % push all removed spots to NaNs
         dS = job{iMov}.dataStruct{jChan};
-        iC = dS.initCoord;
+        if isfield(dS,'rawData')
+            iC = dS.rawData.initCoord;
+        else
+            iC = dS.initCoord;
+        end
+        dS.rawData.initCoord = iC;
         % push to initCoord
         iC.allCoord(rmvList,:) = NaN;
         iC.allCoordPix(rmvList,:) = NaN;
@@ -170,9 +219,19 @@ while ~handles.stop
       for jChan = find(job{iMov}.options.intensity.execute)
         % push all removed spots to NaNs
         dS = job{iMov}.dataStruct{jChan};
-        sI = dS.spotInt;
+        if isfield(dS,'rawData')
+            if isfield(dS.rawData,'spotInt')
+                sI = dS.rawData.spotInt;
+            else
+                sI = dS.spotInt;
+            end
+        else
+            sI = dS.spotInt;
+        end
+        dS.rawData.spotInt = sI;
         % push to spotInt
-        sI.intensity_mean(rmvList,:) = NaN;
+        sI.intensity(rmvList,:) = NaN;
+        %sI.intensity_mean(rmvList,:) = NaN;
         sI.intensity_median(rmvList,:) = NaN;
         sI.intensity_min(rmvList,:) = NaN;
         sI.intensity_max(rmvList,:) = NaN;
@@ -239,7 +298,7 @@ function rmvCB(hObj,event)
       'EdgeColor',icol,'LineWidth',3);
 
   handles.keep(idx) = keepStat;
-  
+  handles.nKTs.String = sprintf('KTs = %d', length(find(handles.keep)));
 end
 
 function deselectAllCB(hObj,event)
@@ -267,6 +326,7 @@ function invertCB(hObj,event)
     rectangle('Position',[hs.rectPos(i,:)-0.5 hs.rectWid hs.rectWid],...
         'EdgeColor',jcol,'LineWidth',3);
   end
+  handles.nKTs.String = sprintf('KTs = %d', length(find(handles.keep)));
 end
 
 function prevMovCB(hObj,event)
@@ -277,6 +337,8 @@ function prevMovCB(hObj,event)
   end
   handles.nextEnable = 'on';
   handles.nextChan = 0;
+  handles.changeZoom = 0;
+  handles.zoom = 1;
   % continue the function
   uiresume(gcf);
 end
@@ -289,6 +351,9 @@ function nextMovCB(hObj,event)
     handles.nextEnable = 'off';
   end
   handles.nextChan = 0;
+  handles.chanID = opts.coordSystemChannel;
+  handles.changeZoom = 0;
+  handles.zoom = 1;
   % continue the function
   uiresume(gcf);
 end
@@ -302,8 +367,29 @@ function nextChanCB(hObj,event)
     handles.chanID = handles.chans(idx+1);
   end
   handles.nextChan = 1;
+  handles.changeZoom = 0;
+  handles.zoom = 1;
   % continue the function
   uiresume(gcf);
+end
+
+function changeZoomCB(hObj,event)
+  % update the handles
+  idx = handles.zoom;
+  handles.zoom = abs(idx-1);
+  handles.changeZoom = 1;
+  % continue the function
+  uiresume(gcf);
+end
+
+function showIntRadCB(hObj,event)
+  % update the handles
+  lineobjs = findobj('Type', 'Line');
+  for i = 1:length(lineobjs)
+    lineobjs(i).Visible = ~lineobjs(i).Visible;
+  end
+  % continue the function
+  %uiresume(gcf);
 end
 
 function finishCB(hObj,event)

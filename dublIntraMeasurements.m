@@ -13,7 +13,7 @@ function compiledIntra = dublIntraMeasurements(movies,varargin)
 %    category: {[]} or string. The category from which to calculate intra-
 %       measurements.
 %
-%    centralise: {0} or 1. Whether or not to adjust the outer kinetochore
+%    centralise: 0 or {1}. Whether or not to adjust the outer kinetochore
 %       components' position so that average delta-x, delta-y and delta-z
 %       measurements are zero.
 %
@@ -142,7 +142,12 @@ for iExpt = 1:numExpts
     % find channel vector
     chanVect = movies{iExpt}{1}.options.neighbourSpots.channelOrientation;
     remChans = setdiff(chanVect,opts.channels);
-    chanVect(chanVect==remChans) = [];
+    %CCC editing 2023.01.23
+    for chanAssess = length(chanVect):-1:1
+        if ismember(chanVect(chanAssess),remChans)
+            chanVect(chanAssess) = [];
+        end
+    end
     
     for iMov = 1:length(theseMovies)
         
@@ -602,6 +607,7 @@ for iExpt = 1:numExpts
           end
           
           % construct spot label
+          labels = '';
           for iSpot = 1:nSpots
             labels(iSpot,:) = sprintf('%02d%02d%03d',iExpt,iMov,iSpot);
           end

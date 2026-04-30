@@ -181,9 +181,9 @@ end
 
 % plot image
 if opts.zoom
-    imshow(imgCrpd)
+    imshow(imgCrpd, 'InitialMagnification','fit')
 else
-    imshow(img)
+    imshow(img, 'InitialMagnification','fit')
 end
 
 % plot coordinates

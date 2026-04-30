@@ -12,9 +12,9 @@ handles = createControls();
 updateControls();
 handles.fig.Visible = 'on';
 uiwait(gcf);
-if nargout==1
-    varargout{1} = analysis;
-end
+% if nargout==1  % Commented out by A. Daniyan as 'analysis' isn't defined
+%     varargout{1} = analysis;
+% end
 set(0,'DefaultFigureWindowStyle',dockStatus);
 
 %% NESTED FUNCTIONS

@@ -86,7 +86,7 @@ for i=1:nSisters
   xlim([t(1) t(end)]);
   title(sprintf('sister %d tracks %d,%d',i,pair(1),pair(2)));
 end
-suptitle('KT position blue/red; fluoresence gold/magenta');
+subtitle('KT position blue/red; fluoresence gold/magenta');
 
 % Return data.
 %x=[t' sisterList(idx).coords1(:,1) sisterList(idx).coords2(:,1) ...

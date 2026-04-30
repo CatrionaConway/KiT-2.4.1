@@ -8,7 +8,7 @@ end
 switch mode
   case 1
     % KiT version.
-    version = '2.4.0';
+    version = '2.4.1';
   case 2
     % Jobset structure version.
     version = 8;

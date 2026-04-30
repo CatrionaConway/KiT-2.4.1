@@ -202,12 +202,12 @@ if doHistogram
         
         % check for axes (and figure!) to plot into
         if ~isempty(axesH)
-            jdhistogram(axesH,data)
+       jdhistogram(axesH,data);
             fig = get(axesH,'Parent');
         else
             fig =figure;
-            set(fig,'NextPlot','add')
-            jdhistogram(data)
+       set(fig,'NextPlot','add');
+       jdhistogram(data);
             axesH = gca;
         end
         ax(1) = axesH;
@@ -217,12 +217,12 @@ if doHistogram
             'OuterPosition',get(ax(1),'OuterPosition'),...
             'Position',get(ax(1),'Position'),...
             'Parent',fig);
-        plot(ax(2),bins,counts,'r',[cutoffValue,cutoffValue],[0,max(counts)],'-.r')
-        set(ax(2),'YAxisLocation','right','Color','none','YColor','r')
+       plot(ax(2),bins,counts,'r',[cutoffValue,cutoffValue],[0,max(counts)],'-.r');
+       set(ax(2),'YAxisLocation','right','Color','none','YColor','r');
         set(ax,'Box','off');
         y2Limits = ylim(ax(2));
         y2Limits(1) = 0;
-        ylim(ax(2),y2Limits)
+       ylim(ax(2),y2Limits);
     end
 
 else
@@ -230,12 +230,14 @@ else
         
         % check for axes to plot into
         if ~isempty(axesH)
-            bar(axesH,bins,counts),hold on,
-            plot(axesH,[cutoffValue,cutoffValue],[0,maxVal],'r')
+       bar(axesH,bins,counts);
+       hold on
+       plot(axesH,[cutoffValue,cutoffValue],[0,maxVal],'r');
         else
-            figure,
-            bar(bins,counts),hold on,
-            plot([cutoffValue,cutoffValue],[0,maxVal],'r')
+       figure;
+       bar(bins,counts);
+       hold on
+       plot([cutoffValue,cutoffValue],[0,maxVal],'r');
         end
     end
 

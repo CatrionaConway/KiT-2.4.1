@@ -28,9 +28,9 @@ if progress == 1
     fprintf('%s\n',msg);
 elseif nargin < 2 || etime(currentClock, lastUpdate) > updateInterval
     % Print message.
-    if progress > 0
-      fprintf(repmat('\b',1,length(msg)+1));
-    end
+%     if progress > 0
+%       fprintf(repmat('\b',1,length(msg)+1));
+%     end
     fprintf('%s\n',msg);
 end
 lastUpdate = currentClock;

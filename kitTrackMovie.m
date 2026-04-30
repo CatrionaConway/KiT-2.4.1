@@ -7,6 +7,7 @@ function job=kitTrackMovie(job,tasks)
 % Created by: J. W. Armond
 % Modified by: C. A. Smith
 % Copyright (c) 2016 C. A. Smith
+% Modified by C. C. Conway (2022)
 
 tstart = tic;
 
@@ -198,7 +199,7 @@ if ismember(9,tasks)
   intChans = find(job.options.intensity.execute);
   for c = intChans
     kitLog('Measure particle intensity in channel %d',c);
-    job = kitLocalIntensity(job, reader, job.metadata, c, opts.intensity);
+    job = kitLocalIntensity(job, reader, job.metadata, c, opts.intensity); 
   end
   job = kitSaveJob(job);
 end

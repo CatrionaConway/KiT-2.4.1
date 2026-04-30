@@ -63,7 +63,9 @@ else
       try
         chWv = metaTable.getChannelEmissionWavelength(0,iChan-1);
         try
-          md.wavelength(iChan) = chWv.value(ome.units.UNITS.MICROM).doubleValue();
+          md.wavelength(iChan) = chWv.value(); %CCC 20260428
+          md.wavelength(iChan) = double(md.wavelength(iChan)); %CCC 20260428
+          %md.wavelength(iChan) = chWv.value(ome.units.UNITS.MICROM).doubleValue();
         catch
           md.wavelength(iChan) = chWv.getValue();
         end
@@ -290,7 +292,11 @@ function updateControls(md)
   hs.nChannels = md.nChannels;
   for iChan=1:length(md.wavelength)
     hs.channelNum{iChan}.Value = (iChan<=hs.nChannels);
-    hs.wavelength{iChan}.String = num2str(md.wavelength(iChan)*1000);
+    if md.wavelength(iChan) < 100
+        hs.wavelength{iChan}.String = num2str(md.wavelength(iChan)*1000);
+    else
+        hs.wavelength{iChan}.String = num2str(md.wavelength(iChan)); %CCC 20260428
+    end
   end
   for iCoord=1:3
     hs.pixelSize{iCoord}.String = num2str(md.pixelSize(iCoord)*1000);

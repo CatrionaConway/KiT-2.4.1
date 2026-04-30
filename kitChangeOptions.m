@@ -4,6 +4,7 @@ function jobset=kitChangeOptions(jobset,mode)
 % For debugging, use jobset=kitChangeOptions(jobset,'debug').
 %
 % Copyright (c) 2017 C. A. Smith
+% Modified by A. Daniyan (c) November 2022
 
 if nargin<1 || isempty(jobset)
   openExistingCB();
@@ -500,12 +501,21 @@ function updateControls(opts)
   hs.minSpotsPerFrame.String = num2str(opts.minSpotsPerFrame);
   hs.maxSpotsPerFrame.String = num2str(opts.maxSpotsPerFrame);
   hs.adaptiveLambda.String = num2str(opts.adaptiveLambda);
-  hs.wletLevelThresh.String = num2str(opts.wavelet.levelThresh);
-  hs.wletLevelAdapt.Value = opts.wavelet.levelAdapt;
-  hs.wletNumLevels.String = num2str(opts.wavelet.numLevels);
-  hs.wletLocalMAD.String = num2str(opts.wavelet.localMAD);
-  hs.wletBackSub.String = num2str(opts.wavelet.backSub);
-  hs.wletMinLevel.String = num2str(opts.wavelet.minLevel);
+  if isfield(opts,'wavelet')
+      hs.wletLevelThresh.String = num2str(opts.wavelet.levelThresh);
+      hs.wletLevelAdapt.Value = opts.wavelet.levelAdapt;
+      hs.wletNumLevels.String = num2str(opts.wavelet.numLevels);
+      hs.wletLocalMAD.String = num2str(opts.wavelet.localMAD);
+      hs.wletBackSub.String = num2str(opts.wavelet.backSub);
+      hs.wletMinLevel.String = num2str(opts.wavelet.minLevel);
+  else
+      hs.wletLevelThresh.String = "0";
+      hs.wletLevelAdapt.Value = 0;
+      hs.wletNumLevels.String = "0";
+      hs.wletLocalMAD.String = "0";
+      hs.wletBackSub.String = "0";
+      hs.wletMinLevel.String = "0";
+  end
   hs.neighbourMaskShape.Value = mapStrings(opts.neighbourSpots.maskShape,neighbourMaskValuesJS);
   hs.neighbourMaskRadius.String = num2str(opts.neighbourSpots.maskRadius);
   for iOrient = 1:3
@@ -1253,7 +1263,11 @@ function updateJobset()
   opts.minSpotsPerFrame = str2double(handles.minSpotsPerFrame.String);
   opts.maxSpotsPerFrame = str2double(handles.maxSpotsPerFrame.String);
   opts.adaptiveLambda = str2double(handles.adaptiveLambda.String);
-  wavelet = opts.wavelet;
+  if isfield(opts, 'wavelet')
+    wavelet = opts.wavelet;
+  else
+    wavelet = struct;
+  end
   wavelet.levelThresh = str2double(handles.wletLevelThresh.String);
   wavelet.levelAdapt = handles.wletLevelAdapt.Value;
   wavelet.numLevels = str2double(handles.wletNumLevels.String);
@@ -1327,7 +1341,7 @@ function updateJobset()
       chrShift.neighbourFilter = 0;
       chrShift.regionFilter = 1;
     end
-    result = getChromaticShiftResults(chrShift);
+    result = getChromaticShiftResults(chrShift, opts.coordSystemChannel);
     chrShift.result = result;
     opts.chrShift = chrShift;
   end
@@ -1374,7 +1388,7 @@ function errorbox(msg)
     uiwait(h);
 end
 
-function cellResult = getChromaticShiftResults(chrShift)
+function cellResult = getChromaticShiftResults(chrShift,coordSysChan)
   cellResult = chrShift.result;
   for i = 1:3
     for j = 1:3
@@ -1386,14 +1400,12 @@ function cellResult = getChromaticShiftResults(chrShift)
       regFilt = chrShift.regionFilter;
       mS = kitLoadAllJobs(jS);
       if chrShift.filtering
-        for iMov = 1:length(mS)
-          mS{iMov} = chrsFilterSpots(mS{iMov}, ...
-              'neighbourFilter',neighFilt,'intensityFilter',intFilt,'regionFilter',regFilt, ...
-              'revert',1,'referenceChan',handles.coordSysChNum);
-        end
+         mS = chrsFilterSpots(mS,'neighbourFilter',neighFilt,...
+             'intensityFilter',intFilt,'regionFilter',regFilt, ...
+              'revert',1,'referenceChan',coordSysChan);
       end
       [result,~] = chrsCalculateChromaticShift(mS,[i j],...
-          'filtered',chrShift.filtering,'interphaseToMetaphase',chrShift.interphase);
+          'filtered',chrShift.filtering,'interphaseToMetaphase',isfield(chrShift,'interphase'));
       cellResult{i,j} = result; cellResult{j,i} = result.*[-1 -1 -1 1 1 1];
     end
   end       

@@ -13,7 +13,7 @@ oldpath = jobset.movieDirectory;
 
 if nargin < 2
   newpath = uigetdir(oldpath,'Choose new root directory');
-  if isemtpy(newpath) || newpath == 0
+  if any([isempty(newpath), newpath == 0])
     error('Cancelled');
   end
 end

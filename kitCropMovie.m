@@ -33,6 +33,16 @@ title(fax,'Draw ROI rectangles. Double click to record each.');
 finBtn = button(f,'Finish',[2 1 12 2.5],@(hObj,event) close(f),14);
 addBtn = button(f,'Add ROI',[16 1 12 2.5],@addROI_cb,14);
 fcn = makeConstrainToRectFcn('imrect',get(fax,'XLim'),get(fax,'YLim'));
+%% CCC addition for maximised images
+screenSz = get(0, 'MonitorPositions');
+if size(screenSz,1) == 1
+    f.Position = [21 60 1400 735];
+elseif screenSz(2,1) < 0
+    f.Position = [-2000 300 1500 1000];
+else
+    f.Position = [21 60 1400 735];
+end
+
 while ishghandle(f)
   uiwait(f);
   if ~isempty(p) && ishghandle(f)

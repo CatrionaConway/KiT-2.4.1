@@ -13,19 +13,19 @@ function dublManualPairSisters(jobset,varargin)
 %
 %    Options, defaults in {}:-
 %
-%    coordChans: {[1 2]} or any subset of [1,2,3]. The channels for which
+%    coordChans: {[1 2 3]} or any subset of [1,2,3]. The channels for which
 %                   sisterList structures will be produced.
 %
-%    imageChans: {[1 2]} or any subset of [1,2,3]. The channels which will
+%    imageChans: {[2]} or any subset of [1,2,3]. The channels which will
 %                   be plotted when inspecting spots for pairing.
 %
-%    maxSisSep: {2.5} or distance in µm. Maximum distance between the
+%    maxSisSep: {2.2} or distance in µm. Maximum distance between the
 %                   original spot and potential sisters.
 %
 %    metaphasePlate: {0} or 1. Whether or not to plot a metaphase plate.
 %                   N.B. This doesn't work yet. Future plan.
 %
-%    mode: {'dual'}, 'zoom' or 'full'. Whether to show images as:
+%    mode: {'dual'}, 'triple', 'zoom' or 'full'. Whether to show images as:
 %                   - 'full'
 %                     full images.
 %                   - 'zoom'
@@ -33,14 +33,16 @@ function dublManualPairSisters(jobset,varargin)
 %                     'maxSisSep' option.
 %                   - 'dual'
 %                     a combination of the two.
+%                   - 'triple'
+%                     as 'dual', but with extra XZ projection.
 %
-%    plotChan: {1}, 2 or 3. The channel which will be used for plotting
+%    plotChan: 1, {2} or 3. The channel which will be used for plotting
 %                   spot centres when inspecting spots for pairing. This
 %                   will be stored in .options.
 %                   N.B. This only works for one channel so far, but may
 %                   be increased in future.
 %
-%    redo: {0} or 1. Whether to completely redo sister pairing, i.e. don't
+%    redo: 0 or {1}. Whether to completely redo sister pairing, i.e. don't
 %                   plot spots as being previously allocated etc.
 %
 %    subset: {[]} or list of movie numbers. Sub-list of movies to process.
@@ -52,6 +54,8 @@ function dublManualPairSisters(jobset,varargin)
 %                   original spot over which to project in the
 %                   z-coordinate.
 %
+%    autoSize: 0 or {1}. Whether or not to automatically change figure
+%                   size to fit screen.
 %
 %    Future directions:-
 %
@@ -67,20 +71,21 @@ function dublManualPairSisters(jobset,varargin)
 % default options
 opts.chanOrder = [2 1 3]; % order of the channels in the movie
 opts.contrast = {[0.1 0.9995] [0.1 0.9995] [0.1 1]};
-opts.imageChans = 1; % imaging more channels may provide more information
-opts.maxSisSep = 2.5; % maximum distance in µm between potential sisters being plotted
+opts.imageChans = 2; % imaging more channels may provide more information %CCC 2022/10/11
+opts.maxSisSep = 2.2; % maximum distance in µm between potential sisters being plotted
 opts.mode = 'dual';
-opts.plotChan = 1; % channel coordinates to be plotted for allocation
-opts.redo = 0;
+opts.plotChan = 2; % channel coordinates to be plotted for allocation %CCC 2022/10/11
+opts.redo = 1; %CCC 2022/10/11
 opts.subset = [];
 opts.verbose = 0;
 opts.zProjRange = 2; % number of pixels over which to project in z
+opts.autoSize = 1;
 
 % process user-defined options
 opts = processOptions(opts,varargin{:});
 
 % turn off all warnings
-warning('off','all')
+warning('off','all');
 
 %% FRONT END
 
@@ -109,7 +114,7 @@ for iMov = opts.subset
 %     if jobs{iMov}.metadata.nFrames > 1
 %       [jobs{iMov},userStatus] = pairTracks(jobs{iMov},opts);
 %     else
-      [jobs{iMov},userStatus] = pairSpots(jobs{iMov},opts);
+      [jobs{iMov},userStatus] = pairSpots(jobs{iMov},opts); %CCC edit from pairSpots (triple functionality fullscreen)
 %     end
     
     if strcmp(userStatus,'userPaused')
@@ -128,13 +133,13 @@ end
 switch userStatus
     case 'userPaused'
         if lastMovie == 0
-            kitLog('User paused sister pairing before any movies saved.')
+            kitLog('User paused sister pairing before any movies saved.');
             return
         else
-            kitLog('User paused sister pairing. Sister pairing saved up to movie %i.',lastMovie)
+            kitLog('User paused sister pairing. Sister pairing saved up to movie %i.',lastMovie);
         end
     case 'completed'
-        kitLog('Sister pairing completed for all movies.')
+        kitLog('Sister pairing completed for all movies.');
 end
 
 end
